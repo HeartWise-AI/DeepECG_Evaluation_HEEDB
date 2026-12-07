@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+# never commit data
+*.npy
+*.parquet
+*.csv
+!reference/*.csv
+*.xlsx
+*.dat
+*.hea
+*.pt
+*.pth
+logs/
+outputs/
+analyses/
