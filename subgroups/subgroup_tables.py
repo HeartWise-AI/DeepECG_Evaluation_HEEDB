@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Manuscript-ready subgroup (fairness) tables for the HEEDB external-validation paper.
+Subgroup (fairness) tables for the HEEDB external validation.
 
 Consumes cache/fairness_cells.parquet (produced by fairness.py) and emits:
 
   SUBGROUP_TABLES.txt          human-readable tables for the Results section
   cache/subgroup_domain.parquet        domain x stratum x level macro-AUROC
-  outputs/tables/TableS3_subgroup_by_pattern.csv   all 77 patterns, every cell
-  outputs/tables/TableS4_subgroup_by_domain.csv    domain rollup
+  outputs/tables/subgroup_by_pattern.csv   all 77 patterns, every cell
+  outputs/tables/subgroup_by_domain.csv    domain rollup
 
 Two decisions that differ from FAIRNESS_SUMMARY.txt, both deliberate:
 
@@ -15,10 +15,10 @@ Two decisions that differ from FAIRNESS_SUMMARY.txt, both deliberate:
      excluded from every reported disparity and reported separately as a
      data-completeness finding. FAIRNESS_SUMMARY's worst-gap tables are
      dominated by Missing-vs-observed contrasts, which measure documentation,
-     not model behaviour, and would be (correctly) rejected by a reviewer.
+     not model behaviour, and is not reported.
 
   2. Domain-level macro-AUROC is the unweighted mean of the pattern-level AUCs
-     within a domain, matching the definition already used for Table 3. Its CI
+     within a domain, matching the pooled definition. Its CI
      is propagated from the per-pattern DeLong SEs assuming independence across
      patterns; because patterns are scored on the same ECGs this is an
      approximation that is anti-conservative, and it is labelled as such
@@ -55,7 +55,7 @@ SUPP.mkdir(parents=True, exist_ok=True)
 
 Z = 1.959963985
 
-# Domains in the order the manuscript uses them.
+# Domains in display order.
 DOMAIN_ORDER = [
     "Rhythm Disorders",
     "Conduction Disorder",
@@ -75,7 +75,7 @@ DOMAIN_LABEL = {
 # Upstream ECG_CATEGORIES lists 'ST depression (anterior - V3-V4)' under both
 # 'Infarction or ischemia' and 'Other diagnoses'. Assign each pattern to its
 # FIRST-listed domain so domain macro-averages count it exactly once; see
-# outputs/tables/TableS1_AHA_taxonomy.csv, where the duplication is footnoted.
+# outputs/tables/aha_taxonomy_77_patterns.csv, where it appears once.
 PATTERN_TO_DOMAIN = {}
 for _d, _pats in ECG_CATEGORIES.items():
     for _p in _pats:
@@ -169,14 +169,14 @@ def main():
     w = out.append
 
     w("=" * 108)
-    w("SUBGROUP PERFORMANCE — manuscript tables")
+    w("SUBGROUP PERFORMANCE")
     w("  DeepECG-SL (EfficientNet-V2)  vs  DeepECG-SSL (waveform transformer)")
     w("  Source: demographics_analysis/cache/fairness_cells.parquet")
     w("  'Missing' levels are EXCLUDED from all disparity statistics and reported separately.")
     w("=" * 108)
     w("")
 
-    # ---------------- Table 4: domain macro-AUROC by subgroup -----------------
+    # ---------------- domain macro-AUROC by subgroup -----------------
     for stratum in ["sex", "race", "age_band"]:
         levels = LEVEL_ORDER[stratum]
         w("=" * 108)
@@ -287,13 +287,13 @@ def main():
                  "sens", "sens_lo", "sens_hi", "spec", "spec_lo", "spec_hi",
                  "suppressed", "reason"]
     df[supp_cols].sort_values(["site", "model", "domain", "diagnosis", "stratum", "level"]) \
-        .to_csv(SUPP / "TableS3_subgroup_by_pattern.csv", index=False)
+        .to_csv(SUPP / "subgroup_by_pattern.csv", index=False)
     dom.sort_values(["site", "model", "stratum", "level", "domain"]) \
-        .to_csv(SUPP / "TableS4_subgroup_by_domain.csv", index=False)
+        .to_csv(SUPP / "subgroup_by_domain.csv", index=False)
     for stratum, g in gap_store.items():
-        g.to_csv(SUPP / f"TableS5_gaps_{stratum}.csv", index=False)
-    print(f"\nwrote {SUPP}/TableS3_subgroup_by_pattern.csv "
-          f"({len(df):,} rows), TableS4, TableS5_*", file=sys.stderr)
+        g.to_csv(SUPP / f"subgroup_gaps_{stratum}.csv", index=False)
+    print(f"\nwrote {SUPP}/subgroup_by_pattern.csv "
+          f"({len(df):,} rows), subgroup_by_domain, subgroup_gaps_*", file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""(a) pooled micro-averaged AUROC on HEEDB, (b) Table 2 domain CIs
+"""(a) pooled micro-averaged AUROC on HEEDB, (b) domain CIs
 with the subsampling half-width rescaled.
 
-Scheme as in the paper: 100 subsamples of 80% of recordings, without replacement, seed 42. Because an 80%
+Scheme: 100 subsamples of 80% of recordings, without replacement, seed 42. Because an 80%
 subsample without replacement has about one quarter of the full-sample variance, the percentile half-widths are
 multiplied by 2 (sqrt(1/0.8 - 1) = 0.5). Scores are binned on the logit scale (16,384 bins over [-16, 16]); ties
 within a bin count half, which moves AUROC by well under 0.001 (the full-sample point estimates are printed next
-to the exact Table S2 macro values as a check).
+to the exact macro values as a check).
 Output: analyses/domain_ci_rescaled.csv, analyses/micro_auroc_pooled.csv
 """
 import os
@@ -97,7 +97,7 @@ def main():
     for r in range(N_REP):
         MASKS[r, rng.choice(n, k, replace=False)] = True
     print(f"{n:,} rows, masks built [{time.time() - t0:.0f}s]", flush=True)
-    s2 = pd.read_csv(f"{ROOT}/outputs/tables/TableS2_per_pattern_metrics.csv")
+    s2 = pd.read_csv(f"{ROOT}/outputs/tables/per_pattern_metrics.csv")
     s2 = s2[s2.AUROC.notna()]
     dom = dict(zip(s2.Pattern, s2["AHA domain"]))
     pats = sorted(dom)

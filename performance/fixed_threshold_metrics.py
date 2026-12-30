@@ -3,7 +3,7 @@ Decision thresholds are the per-pattern thresholds printed in Supplementary Tabl
 development study (Nolin-Lapalme et al., supplementary workbook saved as Inputs/ref9_supplementary_tables.xlsx, sheet 'Table 11', columns
 THRESHOLDS DeepECG-SL / DeepECG-SSL), derived at the Montreal Heart Institute. They are applied
 unchanged to the HEEDB probabilities. Labels as everywhere else (MGH *_bert_gt, Emory
-*_bert_model >= BERT threshold). Domains: single assignment of outputs/tables/TableS1_AHA_taxonomy.csv.
+*_bert_model >= BERT threshold). Domains: single assignment of outputs/tables/aha_taxonomy_77_patterns.csv.
 Outputs: fixed_threshold_per_pattern.csv, fixed_threshold_by_domain.csv"""
 import os
 import ast, json, time, numpy as np, pandas as pd, pyarrow.parquet as pq, openpyxl
@@ -17,7 +17,7 @@ for r in rows[5:]:
     if r[0] is None or r[22] is None: continue
     THR.setdefault(str(r[0]).strip(), (float(r[22]), float(r[23])))
 THR['Acute pericarditis'] = THR['PERICARDITIS']      # single-pattern domain: its row is the pattern's row (count 2,463)
-tax = pd.read_csv(ROOT + '/outputs/tables/TableS1_AHA_taxonomy.csv'); domain = dict(zip(tax['Diagnostic pattern'], tax['AHA domain']))
+tax = pd.read_csv(ROOT + '/outputs/tables/aha_taxonomy_77_patterns.csv'); domain = dict(zip(tax['Diagnostic pattern'], tax['AHA domain']))
 pf0 = pq.ParquetFile(f'{CACHE}/probs_MGH_DeepECG-SL.parquet')
 pats = sorted(n[:-10] for n in pf0.schema_arrow.names if n.endswith('_sig_model'))
 miss = [p for p in pats if p not in THR]; print('patterns', len(pats), 'without a published threshold:', miss, flush=True)

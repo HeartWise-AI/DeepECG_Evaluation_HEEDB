@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run ECG-FM and ECGFounder over one HEEDB cohort (settings used for the paper).
+# Run ECG-FM and ECGFounder over one HEEDB cohort (settings used in the study).
 #
 #   ./run_fm.sh <mgh|emory> <selftest|calibrate|infer> [ecg-fm|ecg-founder]
 #
@@ -28,6 +28,7 @@ OUT_DIR=$ROOT/outputs/fm/$COHORT; CAL_DIR=$ROOT/outputs/fm/calibration_$COHORT; 
 mkdir -p "$OUT_DIR" "$CAL_DIR" "$LOG_DIR"
 export PYTHONPATH="${FAIRSEQ_SIGNALS:?set FAIRSEQ_SIGNALS}${PYTHONPATH:+:$PYTHONPATH}"
 ckpt_for() { [[ "$1" == ecg-fm ]] && echo "${CKPT_ECGFM:?}" || echo "${CKPT_FOUNDER:?}"; }
+[[ "$COHORT" == emory ]] && export FM_FIX_LIMB_LEADS=1   # recompute aVL and aVF (see inference/emory_leads.py)
 MODELS=(ecg-founder ecg-fm); [[ -n "$ONLY_MODEL" ]] && MODELS=("$ONLY_MODEL")
 for MODEL in "${MODELS[@]}"; do
   echo "=============== $COHORT / $MODEL / $MODE ==============="

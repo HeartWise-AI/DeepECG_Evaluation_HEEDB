@@ -20,7 +20,7 @@ subgroup cells on 10.2 M rows is not tractable and would add nothing at these n,
 Both behave correctly in the small race cells, which is the only place CI width is
 load-bearing.
 
-SUPPRESSION (authors' decision): every OMB race category is reported in Table 1, but
+SUPPRESSION (authors' decision): every OMB race category is reported in the cohort description, but
 a performance metric is only emitted where the cell can support one. Cells below the
 floor are kept as rows with n, and the metric is null + a reason — never silently
 dropped, so a reader can see the group exists and was too small to measure.

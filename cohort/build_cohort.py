@@ -3,7 +3,7 @@
 Output: cache/cohort.parquet  — one row per ECG that has a waveform on disk.
 
 This is the shared substrate for:
-  (a) Table 1 cohort description   -> summarize_cohort.py
+  (a) cohort description   -> summarize_cohort.py
   (b) subgroup model performance   -> joins on `basename` to the probability CSVs
 
 Design decisions are documented in DEMOGRAPHICS_ANALYSIS_HANDOFF.md §4.

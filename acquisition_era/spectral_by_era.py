@@ -2,7 +2,7 @@
 """
 Why does discrimination fall in older acquisition eras?
 
-The Methods name a candidate mechanism: preprocessing rescales each recording by the
+A candidate mechanism: preprocessing rescales each recording by the
 ratio of its spectral power to the DeepECG training-set reference profile, so recordings
 whose spectra sit furthest from that profile are rescaled hardest. That predicts a
 measurable, monotone drift in the spectral content of the waveforms themselves across
@@ -33,6 +33,9 @@ import numpy as np
 import pandas as pd
 from scipy.signal import welch
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "inference"))
+import emory_leads  # noqa: E402  (recomputes Emory aVL and aVF)
+
 ROOT = Path(os.environ.get("HEEDB_ROOT", "/data/HEEDB"))
 HERE = ROOT / "demographics_analysis"
 NPY = ROOT / "preprocessed" / "ecg_npy"
@@ -59,7 +62,7 @@ BANDS = {
 def features(path):
     """Spectral summary of one recording, averaged over leads. None if unreadable."""
     try:
-        a = np.load(path)
+        a = emory_leads.load(path)
     except Exception:
         return None
     a = np.asarray(a, dtype=np.float64).reshape(a.shape[0], -1)   # (2500, 12, 1) -> (2500, 12)

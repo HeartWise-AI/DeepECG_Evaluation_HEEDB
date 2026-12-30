@@ -4,7 +4,7 @@ N(common AUROC, DeLong SE of that level squared), the common AUROC being the inv
 weighted mean of the levels. The null spread (max minus min) therefore reflects only the number
 of levels and their sampling error. Reported: observed spread, null median and 95th percentile,
 excess (observed minus null median) and whether observed exceeds the null 95th percentile.
-'Missing' levels are excluded, as in the manuscript. Output: spread_null_by_pattern.csv, spread_null_summary.csv"""
+'Missing' levels are excluded. Output: spread_null_by_pattern.csv, spread_null_summary.csv"""
 import os
 import numpy as np, pandas as pd
 ROOT = os.environ.get("HEEDB_ROOT", "/data/HEEDB"); Z = 1.959964

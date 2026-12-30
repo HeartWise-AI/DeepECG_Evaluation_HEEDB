@@ -14,7 +14,7 @@ Ground truth follows fairness.py exactly:
 Score is {p}_sig_model. Rows of the SL and SSL parquets are in identical basename order
 (verified), so pooling is a concatenation, not a join.
 
-Output: outputs/tables/TableS6_paired_model_comparison.csv
+Output: outputs/tables/paired_model_comparison.csv
 """
 import os
 import ast
@@ -26,7 +26,7 @@ from scipy.stats import rankdata, norm
 
 ROOT = os.environ.get("HEEDB_ROOT", "/data/HEEDB")
 CACHE = f"{ROOT}/demographics_analysis/cache"
-OUT = f"{ROOT}/outputs/tables/TableS6_paired_model_comparison.csv"
+OUT = f"{ROOT}/outputs/tables/paired_model_comparison.csv"
 
 MARGIN = 0.01      # prespecified equivalence margin, AUROC
 FDR = 0.05
@@ -91,7 +91,7 @@ def main():
         for model in ["DeepECG-SL", "DeepECG-SSL"]:
             handles[(site, model)] = load(site, model, pats)
 
-    tax = pd.read_csv(f"{ROOT}/outputs/tables/TableS1_AHA_taxonomy.csv")
+    tax = pd.read_csv(f"{ROOT}/outputs/tables/aha_taxonomy_77_patterns.csv")
     domain = dict(zip(tax["Diagnostic pattern"], tax["AHA domain"]))
 
     rows = []

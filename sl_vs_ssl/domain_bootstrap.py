@@ -7,7 +7,7 @@ variance, so domain-level differences were assessed by a paired bootstrap under 
 resampling scheme described above, recomputing the SL-minus-SSL difference within each
 replicate").
 
-Resampling scheme, matching the rest of the paper: 100 replicates, each drawing 80% of
+Resampling scheme, used throughout: 100 replicates, each drawing 80% of
 recordings without replacement, percentile bounds at 2.5 and 97.5, seed 42. The SAME
 replicate masks are used for every pattern and both models, so the pairing between models
 and the correlation across patterns within a domain are both preserved -- which is the
@@ -17,7 +17,7 @@ AUROC within a replicate is the Mann-Whitney rank-sum with exact midrank tie han
 evaluated against a sort order computed once per (pattern, model). That makes a replicate
 an O(n) pass instead of an O(n log n) re-sort, which is what makes 100 x 77 x 2 tractable.
 
-Output: outputs/tables/TableS6b_domain_paired_bootstrap.csv
+Output: outputs/tables/domain_paired_bootstrap.csv
 """
 import os
 import ast
@@ -28,8 +28,8 @@ import pyarrow.parquet as pq
 
 ROOT = os.environ.get("HEEDB_ROOT", "/data/HEEDB")
 CACHE = f"{ROOT}/demographics_analysis/cache"
-OUT = f"{ROOT}/outputs/tables/TableS6b_domain_paired_bootstrap.csv"
-PAIRED = f"{ROOT}/outputs/tables/TableS6_paired_model_comparison.csv"
+OUT = f"{ROOT}/outputs/tables/domain_paired_bootstrap.csv"
+PAIRED = f"{ROOT}/outputs/tables/paired_model_comparison.csv"
 
 N_REP = 100
 FRAC = 0.80

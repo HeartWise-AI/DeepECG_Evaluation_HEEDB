@@ -109,6 +109,17 @@ ECGFM_AGG: Dict[str, str] = {
     'Bifascicular block': 'mean',
 }
 
+# ECG-FM's released output order (header of its released prediction files). The mean/max rule is applied by this order,
+# that is, by what each output was trained to detect. Column NAMES still follow ECGFM_LABELS above, so that stored files
+# keep one schema; against that provisional order the rule differs for outputs 11 (1st degree AV block: mean) and
+# 16 (electronic pacemaker: max).
+ECGFM_RELEASED_ORDER: List[str] = [
+    'Poor data quality', 'Sinus rhythm', 'Premature ventricular contraction', 'Tachycardia', 'Ventricular tachycardia',
+    'Supraventricular tachycardia with aberrancy', 'Atrial fibrillation', 'Atrial flutter', 'Bradycardia',
+    'Accessory pathway conduction', 'Atrioventricular block', '1st degree atrioventricular block', 'Bifascicular block',
+    'Right bundle branch block', 'Left bundle branch block', 'Infarction', 'Electronic pacemaker',
+]
+
 # ECG-FM label -> DeepECG label, for the paper's 14-label intersection. This
 # accounts for all 17 ECG-FM labels: the 3 left over ('Poor data quality',
 # 'Atrioventricular block', 'Bifascicular block') have no 1:1 DeepECG counterpart
@@ -400,6 +411,11 @@ class ECGRecordDataset(Dataset):
             sig = np.asarray(sig)
             if not np.isfinite(sig).all():
                 raise ValueError('non-finite samples')
+            if os.environ.get('FM_FIX_LIMB_LEADS') == '1':
+                # HEEDB Emory files store aVL as -III/2 and aVF as III/2; recompute both from I and II
+                sig = np.array(to_leads_first(sig), dtype=np.float64)
+                sig[4] = sig[0] - sig[1] / 2
+                sig[5] = sig[1] - sig[0] / 2
             segs = prepare_for_model(sig, self.model, self.input_sample_rate)
             return torch.from_numpy(segs).to(self.payload_dtype), segs.shape[0], idx, ''
         except Exception as exc:  # noqa: BLE001 -- recorded, not swallowed
@@ -507,7 +523,7 @@ def aggregate_segments(
 
     if model_name == 'ecg-fm':
         use_max = np.array(
-            [ECGFM_AGG[lab] == 'max' for lab in ECGFM_LABELS], dtype=bool
+            [ECGFM_AGG[lab] == 'max' for lab in ECGFM_RELEASED_ORDER], dtype=bool
         )
     else:
         use_max = np.zeros(n_out, dtype=bool)

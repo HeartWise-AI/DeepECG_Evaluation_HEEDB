@@ -1,4 +1,4 @@
-"""Table 1 — cohort demographics, ECG-level and patient-level, per site and pooled.
+"""Cohort demographics, ECG-level and patient-level, per site and pooled.
 
 Missingness is reported as its own row, never dropped.
 Reads cache/cohort.parquet (built by build_cohort.py).
